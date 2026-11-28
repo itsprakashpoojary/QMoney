@@ -52,7 +52,7 @@ Total Return = (Selling Price - Purchase Price) / Purchase Price
 Annualized Return = (1 + Total Return) ^ (365 / Holding Period in Days) - 1
 ```
 
-The implementation uses the elapsed calendar days between the purchase date and the end date to annualize the return. The current calculation evaluates each stock symbol independently. Although the input records include quantity and trade type, these fields are not currently used to calculate position size, cash flows, or a quantity-weighted overall portfolio return.
+The implementation uses the elapsed calendar days between the purchase date and the end date to annualize the return. Each trade's percentage return is calculated independently. Quantity and trade type are part of the input model but are not currently used to calculate position size, cash flows, or a quantity-weighted overall portfolio return. The calculation validates the date range and rejects missing, insufficient, or invalid price data.
 
 ## Sample Trade Input
 
@@ -122,7 +122,9 @@ cd QMoney/qmoney
 
 ### Configure API Credentials
 
-Configure your market-data API credentials before running the application. **Security warning:** the current source files contain hard-coded provider API credentials. Because this repository is public, treat those credentials as exposed: revoke or rotate them with the providers, then load replacement credentials from environment variables or an external configuration file. Never commit API keys to source control.
+Set API credentials as environment variables before running the application. The application reads `TIINGO_API_TOKEN` for Tiingo and `ALPHAVANTAGE_API_KEY` for Alpha Vantage. If a variable is missing, the application uses a placeholder value and authenticated API requests will fail.
+
+**Important security action:** credentials previously committed to this public repository must be considered compromised. Revoke/rotate the old Tiingo and Alpha Vantage keys in their provider dashboards. Removing a key from the latest source does not remove it from Git history. Never reuse the exposed keys or commit replacement credentials.
 
 ### Run Tests
 
@@ -137,6 +139,20 @@ On Windows:
 ```powershell
 .\gradlew.bat test
 ```
+
+On macOS/Linux, configure the provider key before running (example for Tiingo):
+
+```bash
+export TIINGO_API_TOKEN=your_new_tiingo_token
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:TIINGO_API_TOKEN = "your_new_tiingo_token"
+```
+
+For Alpha Vantage, set `ALPHAVANTAGE_API_KEY` in the same way.
 
 ### Run the Application
 
