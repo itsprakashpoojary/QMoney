@@ -58,9 +58,16 @@ private StockQuotesService stockQuotesService;
   // Caution: Do not delete or modify the constructor, or else your build will break!
   // This is absolutely necessary for backward compatibility
   protected PortfolioManagerImpl(RestTemplate restTemplate) {
+    if (restTemplate == null) {
+      throw new IllegalArgumentException("RestTemplate must not be null");
+    }
     this.restTemplate = restTemplate;
+    this.stockQuotesService = new com.crio.warmup.stock.quotes.TiingoService(restTemplate);
   }
-  PortfolioManagerImpl(StockQuotesService stockQuotesService){
+  PortfolioManagerImpl(StockQuotesService stockQuotesService) {
+    if (stockQuotesService == null) {
+      throw new IllegalArgumentException("Stock quote service must not be null");
+    }
     this.stockQuotesService = stockQuotesService;
   }
 
@@ -102,48 +109,43 @@ private StockQuotesService stockQuotesService;
   }
 
   public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to)
-        throws JsonProcessingException, StockQuoteServiceException {
-    System.out.println("getStockQuote method called...");
-    try {
-        return stockQuotesService.getStockQuote(symbol, from, to);
-    } catch (StockQuoteServiceException e) {
-        System.out.println("Exception thrown in getStockQuote: " + e.getMessage());
-        throw e;
-    }
-}
+      throws JsonProcessingException, StockQuoteServiceException {
+    return stockQuotesService.getStockQuote(symbol, from, to);
+  }
   
 
   
 
 public AnnualizedReturn getAnnualReturn(PortfolioTrade trade, LocalDate endDate)
       throws StockQuoteServiceException {
-    if (trade == null || trade.getPurchaseDate() == null || trade.getSymbol() == null
-        || trade.getSymbol().trim().isEmpty()) {
-      throw new StockQuoteServiceException("Trade must include a symbol and purchase date");
+    if (trade == null || trade.getPurchaseDate() == null || endDate == null
+        || trade.getSymbol() == null || trade.getSymbol().trim().isEmpty()) {
+      throw new StockQuoteServiceException("Trade must include a symbol and purchase date, and end date is required");
     }
-
     long holdingDays = ChronoUnit.DAYS.between(trade.getPurchaseDate(), endDate);
     if (holdingDays <= 0) {
       throw new StockQuoteServiceException("End date must be after the purchase date for "
           + trade.getSymbol());
     }
-
     try {
       List<Candle> candles = getStockQuote(trade.getSymbol(), trade.getPurchaseDate(), endDate);
       if (candles == null || candles.size() < 2) {
         throw new StockQuoteServiceException("Insufficient historical price data for "
             + trade.getSymbol());
       }
-
       Candle firstCandle = candles.get(0);
       Candle lastCandle = candles.get(candles.size() - 1);
+      if (firstCandle == null || lastCandle == null || firstCandle.getOpen() == null
+          || lastCandle.getClose() == null) {
+        throw new StockQuoteServiceException("Historical price data is incomplete for "
+            + trade.getSymbol());
+      }
       double buyPrice = firstCandle.getOpen();
       double sellPrice = lastCandle.getClose();
       if (!Double.isFinite(buyPrice) || !Double.isFinite(sellPrice) || buyPrice <= 0.0
           || sellPrice < 0.0) {
         throw new StockQuoteServiceException("Invalid price data for " + trade.getSymbol());
       }
-
       double totalReturn = (sellPrice - buyPrice) / buyPrice;
       double annualizedReturn = Math.pow(1.0 + totalReturn, 365.0 / holdingDays) - 1.0;
       if (!Double.isFinite(annualizedReturn)) {
@@ -155,55 +157,61 @@ public AnnualizedReturn getAnnualReturn(PortfolioTrade trade, LocalDate endDate)
       throw new StockQuoteServiceException("Unable to parse historical prices for "
           + trade.getSymbol(), e);
     }
-}
+  }
 
 
-public  List<AnnualizedReturn> calculateAnnualizedReturn(List<PortfolioTrade> portfolioTrades,
-        LocalDate endDate) throws StockQuoteServiceException {
-          AnnualizedReturn annualReturn;
-          List<AnnualizedReturn>annualReturns = new ArrayList<>();
-          for(int i =0;i<portfolioTrades.size();i++){
-            annualReturn = getAnnualReturn(portfolioTrades.get(i),endDate);
-            annualReturns.add(annualReturn);
-  
-          }
-          Collections.sort(annualReturns,getComparator());
-          return annualReturns;
+  public List<AnnualizedReturn> calculateAnnualizedReturn(List<PortfolioTrade> portfolioTrades,
+      LocalDate endDate) throws StockQuoteServiceException {
+    if (portfolioTrades == null || endDate == null) {
+      throw new StockQuoteServiceException("Trades and end date are required");
+    }
+    List<AnnualizedReturn> annualReturns = new ArrayList<>();
+    for (PortfolioTrade trade : portfolioTrades) {
+      annualReturns.add(getAnnualReturn(trade, endDate));
+    }
+    annualReturns.sort(getComparator());
+    return annualReturns;
 }
 
 @Override
   public List<AnnualizedReturn> calculateAnnualizedReturnParallel(
       List<PortfolioTrade> portfolioTrades, LocalDate endDate, int numThreads)
       throws InterruptedException, StockQuoteServiceException {
+    if (portfolioTrades == null || endDate == null || numThreads <= 0) {
+      throw new StockQuoteServiceException("Trades, end date, and a positive thread count are required");
+    }
     ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
     List<Future<AnnualizedReturn>> futures = new ArrayList<>();
-
-    for (PortfolioTrade trade : portfolioTrades) {
-      Callable<AnnualizedReturn> callable = () -> getAnnualReturn(trade, endDate);
-      futures.add(executorService.submit(callable));
-    }
-
-    List<AnnualizedReturn> annualizedReturns = new ArrayList<>();
-
-    for (Future<AnnualizedReturn> future : futures) {
-      try {
-        AnnualizedReturn result = future.get(10, TimeUnit.SECONDS);
-        annualizedReturns.add(result);
-      } catch (ExecutionException | TimeoutException e) {
-        throw new StockQuoteServiceException("Error in parallel calculation: " + e.getMessage());
+    try {
+      for (PortfolioTrade trade : portfolioTrades) {
+        futures.add(executorService.submit(() -> getAnnualReturn(trade, endDate)));
       }
+      List<AnnualizedReturn> annualizedReturns = new ArrayList<>();
+      for (Future<AnnualizedReturn> future : futures) {
+        try {
+          annualizedReturns.add(future.get(10, TimeUnit.SECONDS));
+        } catch (ExecutionException e) {
+          Throwable cause = e.getCause();
+          throw new StockQuoteServiceException("Parallel return calculation failed",
+              cause == null ? e : cause);
+        } catch (TimeoutException e) {
+          throw new StockQuoteServiceException("Timed out while calculating portfolio returns", e);
+        }
+      }
+      annualizedReturns.sort(getComparator());
+      return annualizedReturns;
+    } finally {
+      for (Future<AnnualizedReturn> future : futures) {
+        if (!future.isDone()) {
+          future.cancel(true);
+        }
+      }
+      executorService.shutdownNow();
     }
-
-    executorService.shutdown();
-
-    Collections.sort(annualizedReturns, getComparator());
-    return annualizedReturns;
   }
 
 
-
-
-public Double calculateExtrapolatedAnnualizedReturn(String symbol, LocalDate endDate)
+  public Double calculateExtrapolatedAnnualizedReturn(String symbol, LocalDate endDate)
     throws StockQuoteServiceException, JsonProcessingException {
   try {
     List<Candle> candles = stockQuotesService.getStockQuote(symbol, endDate.minusYears(2), endDate);
