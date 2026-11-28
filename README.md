@@ -137,7 +137,7 @@ On macOS/Linux:
 On Windows:
 
 ```powershell
-.\gradlew.bat test
+.\gradlew.bat :qmoney:test
 ```
 
 **Test note:** the repository includes legacy integration tests that call the live Tiingo API. Set a valid `TIINGO_API_TOKEN` before running the complete test suite; provider availability and rate limits can affect those tests. The quote-service and portfolio unit tests use mocked responses and do not need live credentials.
@@ -167,7 +167,7 @@ The application expects a trade JSON resource and an end date in `yyyy-MM-dd` fo
 On Windows:
 
 ```powershell
-.\gradlew.bat run --args="trades.json 2019-12-12"
+.\gradlew.bat :qmoney:run --args="trades.json 2019-12-12"
 ```
 
 ## Key Concepts Demonstrated
