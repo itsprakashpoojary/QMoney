@@ -62,7 +62,7 @@ private StockQuotesService stockQuotesService;
       throw new IllegalArgumentException("RestTemplate must not be null");
     }
     this.restTemplate = restTemplate;
-    this.stockQuotesService = new com.crio.warmup.stock.quotes.TiingoService(restTemplate);
+    this.stockQuotesService = com.crio.warmup.stock.quotes.StockQuoteServiceFactory.INSTANCE.getService("tiingo", restTemplate);
   }
   PortfolioManagerImpl(StockQuotesService stockQuotesService) {
     if (stockQuotesService == null) {
