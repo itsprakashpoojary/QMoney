@@ -122,7 +122,7 @@ cd QMoney/qmoney
 
 ### Configure API Credentials
 
-Set API credentials as environment variables before running the application. The application reads `TIINGO_API_TOKEN` for Tiingo and `ALPHAVANTAGE_API_KEY` for Alpha Vantage. If a variable is missing, the application uses a placeholder value and authenticated API requests will fail.
+Set API credentials as environment variables before running the application. The application reads `TIINGO_API_TOKEN` for Tiingo and `ALPHAVANTAGE_API_KEY` for Alpha Vantage. Select the provider with `STOCK_QUOTE_PROVIDER` (`tiingo` by default or `alphavantage`). If a required key is missing, authenticated API requests will fail.
 
 **Important security action:** credentials previously committed to this public repository must be considered compromised. Revoke/rotate the old Tiingo and Alpha Vantage keys in their provider dashboards. Removing a key from the latest source does not remove it from Git history. Never reuse the exposed keys or commit replacement credentials.
 
@@ -154,7 +154,7 @@ On Windows PowerShell:
 $env:TIINGO_API_TOKEN = "your_new_tiingo_token"
 ```
 
-For Alpha Vantage, set `ALPHAVANTAGE_API_KEY` in the same way.
+For Alpha Vantage, set `ALPHAVANTAGE_API_KEY` in the same way and select it with `STOCK_QUOTE_PROVIDER=alphavantage`. The default provider is Tiingo (`STOCK_QUOTE_PROVIDER=tiingo`). Alpha Vantage endpoint access and historical-data availability depend on your API plan.
 
 ### Run the Application
 
