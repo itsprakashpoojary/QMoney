@@ -242,9 +242,3 @@ public AnnualizedReturn getAnnualReturn(PortfolioTrade trade, LocalDate endDate)
     return annualizedReturn;
   }
 }
-}
-
- 
-
- 
-
