@@ -232,20 +232,12 @@ return ans;
 
 
   public static void main(String[] args) throws Exception {
-    System.out.println("Args: " + Arrays.toString(args));
+    if (args == null || args.length < 2) {
+      throw new IllegalArgumentException(
+          "Usage: ./gradlew run --args=\"trades.json yyyy-MM-dd\"");
+    }
     Thread.setDefaultUncaughtExceptionHandler(new UncaughtExceptionHandler());
     ThreadContext.put("runId", UUID.randomUUID().toString());
-    
-
-
-
-    printJsonObject(mainReadFile(args));
-
-    printJsonObject(mainCalculateSingleReturn(args));
-
-    printJsonObject(mainReadQuotes(args));
-
     printJsonObject(mainCalculateReturnsAfterRefactor(args));
-  }
-}
+  }}
 
