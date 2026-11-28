@@ -117,7 +117,7 @@ QMoney/
 
 ```bash
 git clone https://github.com/itsprakashpoojary/QMoney.git
-cd QMoney/qmoney
+cd QMoney
 ```
 
 ### Configure API Credentials
@@ -131,7 +131,7 @@ Set API credentials as environment variables before running the application. The
 On macOS/Linux:
 
 ```bash
-./gradlew test
+./gradlew :qmoney:test
 ```
 
 On Windows:
@@ -161,7 +161,7 @@ For Alpha Vantage, set `ALPHAVANTAGE_API_KEY` in the same way and select it with
 The application expects a trade JSON resource and an end date in `yyyy-MM-dd` format. For example:
 
 ```bash
-./gradlew run --args="trades.json 2019-12-12"
+./gradlew :qmoney:run --args="trades.json 2019-12-12"
 ```
 
 On Windows:
