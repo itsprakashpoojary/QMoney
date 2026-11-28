@@ -140,6 +140,8 @@ On Windows:
 .\gradlew.bat test
 ```
 
+**Test note:** the repository includes legacy integration tests that call the live Tiingo API. Set a valid `TIINGO_API_TOKEN` before running the complete test suite; provider availability and rate limits can affect those tests. The quote-service and portfolio unit tests use mocked responses and do not need live credentials.
+
 On macOS/Linux, configure the provider key before running (example for Tiingo):
 
 ```bash
@@ -186,6 +188,7 @@ On Windows:
 - It calculates returns from historical price data; it does not place trades or provide investment recommendations.
 - Actual API availability and rate limits depend on the selected market-data provider.
 - Provider credentials are read from `TIINGO_API_TOKEN` and `ALPHAVANTAGE_API_KEY`; keep both values outside source control.
+- The full legacy test suite includes live Tiingo integration tests and therefore requires a valid `TIINGO_API_TOKEN` and network access.
 - Previously committed credentials remain in Git history even after removal from the latest source. Revoke or rotate both old keys in their provider dashboards, and consider rewriting Git history if you need to remove the exposed values from the repository history.
 
 ## License
