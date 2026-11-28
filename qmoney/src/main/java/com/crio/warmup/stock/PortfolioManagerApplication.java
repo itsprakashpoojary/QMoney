@@ -34,7 +34,8 @@ public class PortfolioManagerApplication {
   final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy MM dd");
   public static RestTemplate restTemplate = new RestTemplate();
   public static PortfolioManager portfolioManager =
-    PortfolioManagerFactory.getPortfolioManager("tiingo", restTemplate);
+    PortfolioManagerFactory.getPortfolioManager(
+        System.getenv().getOrDefault("STOCK_QUOTE_PROVIDER", "tiingo"), restTemplate);
 
   public static List<String> mainReadFile(String[] args) throws IOException, URISyntaxException {
     List<String>ans = new ArrayList<>();
