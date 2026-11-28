@@ -111,7 +111,6 @@ public class PortfolioManagerApplication {
 
   // Remember to confirm that you are getting same results for annualized returns as in Module 3.
   public static List<String> mainReadQuotes(String[] args) throws Exception,NestedRuntimeException, RuntimeException,IOException, URISyntaxException {
-//      String  apiToken = "20fc3ace9581a5beb1594642fee6a83d67644b07";
 
 List<PortfolioTrade> pma = readTradesFromJson(args[0]);
 List<TotalReturnsDto> list = new ArrayList<>();
