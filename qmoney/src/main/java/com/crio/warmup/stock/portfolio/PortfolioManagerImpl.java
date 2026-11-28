@@ -93,11 +93,11 @@ private StockQuotesService stockQuotesService;
   //  Extract the logic to call Tiingo third-party APIs to a separate function.
   //  Remember to fill out the buildUri function and use that.
   protected String buildUri(String symbol, LocalDate startDate, LocalDate endDate) {
-    String Token = "09ec5e5b85062b934eadf1e56cdc1834b3d8d1ed";
+    String token = System.getenv().getOrDefault("TIINGO_API_TOKEN", "YOUR_TIINGO_API_TOKEN");
       
     String url = "https://api.tiingo.com/tiingo/daily/" + symbol+ "/prices?startDate="
     + startDate + "&endDate=" + endDate.toString()
-    + "&token="+Token;
+    + "&token="+token;
     return url;
   }
 
