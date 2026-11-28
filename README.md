@@ -185,7 +185,8 @@ On Windows:
 - QMoney is an educational portfolio-analysis project, not a brokerage or trading platform.
 - It calculates returns from historical price data; it does not place trades or provide investment recommendations.
 - Actual API availability and rate limits depend on the selected market-data provider.
-- The repository currently contains provider credentials in source code. Replace and externalize those credentials before treating the repository as a secure public project.
+- Provider credentials are read from `TIINGO_API_TOKEN` and `ALPHAVANTAGE_API_KEY`; keep both values outside source control.
+- Previously committed credentials remain in Git history even after removal from the latest source. Revoke or rotate both old keys in their provider dashboards, and consider rewriting Git history if you need to remove the exposed values from the repository history.
 
 ## License
 
