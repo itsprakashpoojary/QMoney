@@ -22,7 +22,7 @@ import org.springframework.web.client.RestTemplate;
 // @JsonIgnoreProperties(ignoreUnknown = true)
 
 public class AlphavantageService implements StockQuotesService {
-  public static final String token = "UQVXDZWN4TC68FWY"; 
+  private static final String API_KEY_ENV = "ALPHAVANTAGE_API_KEY"; 
   public static final String function = "TIME_SERIES_DAILY_ADJUSTED";
   private RestTemplate restTemplate;
   protected AlphavantageService(RestTemplate restTemplate) {
@@ -31,7 +31,8 @@ public class AlphavantageService implements StockQuotesService {
 
   protected String buildUri(String symbol) {
      
-    String urlTemplate = String.format("https://www.alphavantage.co/query?function=%s&symbol=%s&output=full&apikey=%s",function,symbol,token);
+    String apiKey = System.getenv().getOrDefault(API_KEY_ENV, "YOUR_ALPHAVANTAGE_API_KEY");
+    String urlTemplate = String.format("https://www.alphavantage.co/query?function=%s&symbol=%s&output=full&apikey=%s", function, symbol, apiKey);
     return urlTemplate;
   }
 
