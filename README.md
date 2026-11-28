@@ -52,7 +52,7 @@ Total Return = (Selling Price - Purchase Price) / Purchase Price
 Annualized Return = (1 + Total Return) ^ (365 / Holding Period in Days) - 1
 ```
 
-The implementation uses the elapsed calendar days between the purchase date and the end date to annualize the return.
+The implementation uses the elapsed calendar days between the purchase date and the end date to annualize the return. The current calculation evaluates each stock symbol independently. Although the input records include quantity and trade type, these fields are not currently used to calculate position size, cash flows, or a quantity-weighted overall portfolio return.
 
 ## Sample Trade Input
 
@@ -122,7 +122,7 @@ cd QMoney/qmoney
 
 ### Configure API Credentials
 
-Configure your market-data API credentials before running the application. Do not commit API keys to source control. The current source contains provider credentials directly in Java classes; move them to environment variables or an external configuration file before using or publishing the project.
+Configure your market-data API credentials before running the application. **Security warning:** the current source files contain hard-coded provider API credentials. Because this repository is public, treat those credentials as exposed: revoke or rotate them with the providers, then load replacement credentials from environment variables or an external configuration file. Never commit API keys to source control.
 
 ### Run Tests
 
@@ -173,4 +173,4 @@ On Windows:
 
 ## License
 
-See the repository for license information.
+A license file is not currently included in this repository. Add an appropriate `LICENSE` file before distributing or reusing the project.
