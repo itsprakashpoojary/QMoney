@@ -212,28 +212,34 @@ public AnnualizedReturn getAnnualReturn(PortfolioTrade trade, LocalDate endDate)
 
 
   public Double calculateExtrapolatedAnnualizedReturn(String symbol, LocalDate endDate)
-    throws StockQuoteServiceException, JsonProcessingException {
-  try {
-    List<Candle> candles = stockQuotesService.getStockQuote(symbol, endDate.minusYears(2), endDate);
-    if (candles.size() < 2) {
-      throw new StockQuoteServiceException("Insufficient data for extrapolation");
+      throws StockQuoteServiceException, JsonProcessingException {
+    if (symbol == null || symbol.trim().isEmpty() || endDate == null) {
+      throw new StockQuoteServiceException("A stock symbol and end date are required");
     }
-
-    Candle firstCandle = candles.get(0);
-    Candle lastCandle = candles.get(candles.size() - 1);
-
-    Double buyPrice = firstCandle.getOpen();
-    Double sellPrice = lastCandle.getClose();
-
-    double days = ChronoUnit.DAYS.between(firstCandle.getDate(), lastCandle.getDate());
-    Double totalYears = days / 365.0;
-
-    return Math.pow((sellPrice / buyPrice), (1.0 / totalYears)) - 1;
-  } catch (StockQuoteServiceException e) {
-    // Log the exception or handle it appropriately
-    e.printStackTrace();
-    
-    return Double.NaN;
+    LocalDate startDate = endDate.minusYears(2);
+    List<Candle> candles = getStockQuote(symbol, startDate, endDate);
+    if (candles == null || candles.size() < 2) {
+      throw new StockQuoteServiceException("Insufficient historical data to calculate extrapolated return for "
+          + symbol);
+    }
+    Candle first = candles.get(0);
+    Candle last = candles.get(candles.size() - 1);
+    if (first == null || last == null || first.getOpen() == null || last.getClose() == null
+        || first.getDate() == null || last.getDate() == null) {
+      throw new StockQuoteServiceException("Historical price data is incomplete for " + symbol);
+    }
+    double openingPrice = first.getOpen();
+    double closingPrice = last.getClose();
+    long holdingDays = ChronoUnit.DAYS.between(first.getDate(), last.getDate());
+    if (!Double.isFinite(openingPrice) || !Double.isFinite(closingPrice)
+        || openingPrice <= 0.0 || closingPrice < 0.0 || holdingDays <= 0) {
+      throw new StockQuoteServiceException("Invalid historical price data for " + symbol);
+    }
+    double annualizedReturn = Math.pow(closingPrice / openingPrice, 365.0 / holdingDays) - 1.0;
+    if (!Double.isFinite(annualizedReturn)) {
+      throw new StockQuoteServiceException("Unable to calculate extrapolated return for " + symbol);
+    }
+    return annualizedReturn;
   }
 }
 }
