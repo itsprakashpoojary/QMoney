@@ -105,7 +105,7 @@ public class PortfolioManagerApplication {
   public static String getToken(){
 
    
-    return "09ec5e5b85062b934eadf1e56cdc1834b3d8d1ed";
+    return System.getenv().getOrDefault("TIINGO_API_TOKEN", "YOUR_TIINGO_API_TOKEN");
   }
   
 
