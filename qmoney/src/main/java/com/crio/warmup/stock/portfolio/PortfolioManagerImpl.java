@@ -115,28 +115,46 @@ private StockQuotesService stockQuotesService;
 
   
 
-public AnnualizedReturn getAnnualReturn(PortfolioTrade trade,LocalDate endDate) throws StockQuoteServiceException{
-  AnnualizedReturn annualizedReturn;
-  try {
-    List<Candle> candle = getStockQuote(trade.getSymbol(), trade.getPurchaseDate(), endDate);
-    Double buyPrice = candle.get(0).getOpen();
-  Double sellPrice = candle.get(candle.size()-1).getClose();
+public AnnualizedReturn getAnnualReturn(PortfolioTrade trade, LocalDate endDate)
+      throws StockQuoteServiceException {
+    if (trade == null || trade.getPurchaseDate() == null || trade.getSymbol() == null
+        || trade.getSymbol().trim().isEmpty()) {
+      throw new StockQuoteServiceException("Trade must include a symbol and purchase date");
+    }
 
-  Double totalReturn  = (sellPrice-buyPrice)/buyPrice;
-  double days = ChronoUnit.DAYS.between(trade.getPurchaseDate(), endDate);
-  Double totalYear = (days/365);
-  Double annual  = Math.pow(1+totalReturn,1/totalYear)-1;
-  annualizedReturn = new AnnualizedReturn(trade.getSymbol(), annual, totalReturn);
+    long holdingDays = ChronoUnit.DAYS.between(trade.getPurchaseDate(), endDate);
+    if (holdingDays <= 0) {
+      throw new StockQuoteServiceException("End date must be after the purchase date for "
+          + trade.getSymbol());
+    }
 
-} catch (JsonProcessingException e) {
-  e.printStackTrace();
-  annualizedReturn = new AnnualizedReturn(trade.getSymbol(), Double.NaN, Double.NaN);
-} catch (StockQuoteServiceException e) {
-  e.printStackTrace();
-  throw e;  // Rethrow the exception
-}
-  return annualizedReturn;
+    try {
+      List<Candle> candles = getStockQuote(trade.getSymbol(), trade.getPurchaseDate(), endDate);
+      if (candles == null || candles.size() < 2) {
+        throw new StockQuoteServiceException("Insufficient historical price data for "
+            + trade.getSymbol());
+      }
 
+      Candle firstCandle = candles.get(0);
+      Candle lastCandle = candles.get(candles.size() - 1);
+      double buyPrice = firstCandle.getOpen();
+      double sellPrice = lastCandle.getClose();
+      if (!Double.isFinite(buyPrice) || !Double.isFinite(sellPrice) || buyPrice <= 0.0
+          || sellPrice < 0.0) {
+        throw new StockQuoteServiceException("Invalid price data for " + trade.getSymbol());
+      }
+
+      double totalReturn = (sellPrice - buyPrice) / buyPrice;
+      double annualizedReturn = Math.pow(1.0 + totalReturn, 365.0 / holdingDays) - 1.0;
+      if (!Double.isFinite(annualizedReturn)) {
+        throw new StockQuoteServiceException("Unable to calculate annualized return for "
+            + trade.getSymbol());
+      }
+      return new AnnualizedReturn(trade.getSymbol(), annualizedReturn, totalReturn);
+    } catch (JsonProcessingException e) {
+      throw new StockQuoteServiceException("Unable to parse historical prices for "
+          + trade.getSymbol(), e);
+    }
 }
 
 
