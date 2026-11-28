@@ -44,16 +44,13 @@ public List<Candle> getStockQuote(String symbol, LocalDate from, LocalDate to)
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         String url = buildUri(symbol);
-        System.out.println("Alphavantage API URL: " + url);
         String object = restTemplate.getForObject(url, String.class);
-        System.out.println("Alphavantage API Response: " + object);
 
         if (object == null || object.trim().isEmpty()) {
             throw new StockQuoteServiceException("Received empty or null response from Alphavantage API");
         }
 
         AlphavantageDailyResponse alphaResponse = mapper.readValue(object, AlphavantageDailyResponse.class);
-        System.out.println("Parsed Alphavantage API Response: " + alphaResponse);
 
         if (alphaResponse == null || alphaResponse.getCandles() == null) {
             throw new StockQuoteServiceException("Invalid response format from Alphavantage API");
